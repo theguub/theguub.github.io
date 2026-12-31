@@ -22,14 +22,19 @@ nav a{font-size:16px;background:linear-gradient(currentColor,currentColor) 0 cal
 nav a:hover,nav a[aria-current]{background-size:100% 1px}
 
 .hero{position:relative;min-height:max(640px,100svh);display:flex;align-items:flex-end;overflow:hidden}
-#capsule{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#capsule{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#capsule:focus-visible{outline-offset:-4px}
+.hero::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:130px;background:linear-gradient(rgb(8 9 10/.75),transparent);pointer-events:none}
+#names{position:absolute;inset:0;overflow:hidden;pointer-events:none;font-size:15px;color:#c9cbca}
+#names span{position:absolute;left:0;top:0;opacity:0;transition:opacity .3s}
 #capsule:active{cursor:grabbing}
-.hero-foot{position:relative;width:100%;padding:0 var(--pad) 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px 48px;align-items:end;pointer-events:none}
+.hero-foot{position:relative;z-index:1;width:100%;padding:0 var(--pad) 40px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px 48px;align-items:end;pointer-events:none}
+.hero-foot::before{content:"";position:absolute;z-index:-1;inset:-30% 0 0;background:linear-gradient(transparent,rgb(8 9 10/.5) 55%,rgb(8 9 10/.8) 85%,var(--bg))}
 h1{grid-column:1/-1;font-size:clamp(3.6rem,min(13.9vw,34svh),20rem);line-height:.9;letter-spacing:-.045em;margin-left:-.05em}
 .lede{font-size:clamp(1.1rem,1.5vw,1.4rem);line-height:1.4;max-width:34em}
 .control{pointer-events:auto;font-size:15px}
 .row{display:flex;justify-content:space-between}
-.control p,.ctl p{color:var(--dim);font-size:14px;line-height:1.45;margin-top:10px}
+.ctl p,.note{color:var(--dim);font-size:14px;line-height:1.45;margin-top:10px}
 input[type=range]{appearance:none;-webkit-appearance:none;display:block;width:100%;height:32px;margin:0;background:linear-gradient(var(--dim),var(--dim)) center/100% 1px no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:24px;background:var(--text);border:0;border-radius:0;transition:background .2s}
 input[type=range]::-moz-range-thumb{width:10px;height:24px;background:var(--text);border:0;border-radius:0}
@@ -59,10 +64,17 @@ svg text{fill:var(--dim);font-size:15px}
 .l{stroke:var(--text);stroke-width:1.5;stroke-linejoin:round}
 .l.d{stroke:#6d7173}
 .top{fill:#23272a}
-.pipe{stroke:var(--text);stroke-width:35}
-.pipe.in{stroke:#1b1e20;stroke-width:32}
-.flow{stroke:var(--heat);stroke-width:2;stroke-dasharray:14 18;animation:flow 1.4s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-32}}
+#manifold{display:block;width:100%;height:auto}
+.scale{position:relative;display:flex;height:6px;margin:8px 0 44px;background:linear-gradient(90deg,#3a464e,#5c4a44 19%,#b04824 36%,#f0703a 50%,#ff965a 55.5%,#ffeedc)}
+.scale span{position:absolute;top:12px;font-size:14px;color:var(--dim)}
+.scale .y{left:55.5%;transform:translateX(-50%)}
+.scale .y::before{content:"";position:absolute;left:50%;top:-16px;height:14px;border-left:1px solid var(--text)}
+#mark{position:absolute;top:-6px;width:4px;height:18px;margin-left:-2px;background:var(--text);outline:2px solid #101214}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px 32px}
+.reads{align-items:end;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0 14px}
+.reads span{display:block;color:var(--dim);font-size:14px}
+.reads output{font-size:clamp(1.4rem,2.2vw,2rem);line-height:1.3;letter-spacing:-.02em}
+#verdict{min-height:1.6em}
 .leg{stroke:#6d7173;stroke-width:2;transition:stroke .25s,stroke-width .25s}
 .leg.on{stroke:var(--heat);stroke-width:5}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;gap:1px;background:var(--line)}
@@ -103,6 +115,9 @@ h1{font-size:clamp(3.4rem,19vw,8rem)}
 article,dl>div{grid-template-columns:1fr}
 .ct{grid-template-columns:1fr}
 .steps{grid-template-columns:1fr 1fr}
+.pair{grid-template-columns:1fr}
+.reads{gap:10px}
+.hero-foot{pointer-events:auto}
 summary{flex-direction:column;gap:6px}
 svg text{font-size:23px}
 }

@@ -19,15 +19,15 @@
 </header>
 <main id="top">
 <div class="hero">
-<canvas id="capsule" role="img" aria-label="Interactive 3D reentry capsule. The heat shield brightens where it faces the flow most directly."></canvas>
+<canvas id="capsule" role="img" tabindex="0" aria-label="Interactive 3D reentry capsule above Earth. Drag or use the arrow keys to turn the view and see the Sun, Moon and planets. The heat shield brightens where it faces the flow most directly."></canvas>
+<div id="names" aria-hidden="true"></div>
 <div class="hero-foot">
 <h1>Alexander Guha</h1>
 <p class="lede">Mechanical engineer working on thermal protection systems and in-space manufacturing. I make and test materials from lunar and Martian regolith.</p>
 <div class="control" hidden>
+<div class="row"><span>Lift to drag</span><output id="ld" for="aoa"></output></div>
 <div class="row"><label for="aoa">Angle of attack</label><output id="aoaOut" for="aoa">18°</output></div>
 <input id="aoa" type="range" min="0" max="30" step="1" value="18">
-<div class="row"><span>Lift to drag</span><output id="ld" for="aoa"></output></div>
-<p>Drag the capsule to rotate it. Brightness shows surface pressure, estimated with Newtonian flow.</p>
 </div>
 </div>
 </div>
@@ -63,12 +63,12 @@
 <details name="project">
 <summary><h3>Exhaust manifold simulation</h3><span class="when">2025</span></summary>
 <div class="body"><div class="copy"><p>Ran a coupled fluid, thermal and structural analysis of a stainless steel manifold in ANSYS. Compared peak stress against yield strength and recommended design changes to improve the margin.</p><p class="where">University of Illinois Chicago</p></div>
-<figure><svg viewBox="0 0 560 320" role="img" aria-label="Schematic of four pipes merging into one exhaust outlet">
-<g class="pipe"><path id="p1" d="M110 50v60Q110 190 230 200H470"/><path d="M200 50v60Q200 190 290 200H470"/><path d="M290 50v60Q290 190 370 200H470"/><path d="M380 50v60Q380 190 440 200H470"/></g>
-<g class="pipe in"><path d="M110 51v59Q110 190 230 200H469"/><path d="M200 51v59Q200 190 290 200H469"/><path d="M290 51v59Q290 190 370 200H469"/><path d="M380 51v59Q380 190 440 200H469"/></g>
-<path class="l" d="M80 38h330v12H80ZM470 172h12v56h-12Z"/>
-<g class="flow"><path d="M110 51v59Q110 190 230 200H469"/><path d="M200 51v59Q200 190 290 200H469"/><path d="M290 51v59Q290 190 370 200H469"/><path d="M380 51v59Q380 190 440 200H469"/></g>
-<text x="80" y="26">Inlet flange</text><text x="476" y="256" text-anchor="middle">Outlet</text></svg></figure></div>
+<figure><canvas id="manifold" width="1120" height="560" role="img" aria-label="Exhaust manifold colored by stress. It brightens and stretches as flow and temperature rise."></canvas>
+<div class="scale" aria-hidden="true"><i id="mark"></i><span>Low stress</span><span class="y">Yield</span></div>
+<div class="pair"><div><div class="row"><label for="flow">Exhaust flow</label><output id="flowOut" for="flow"></output></div><input id="flow" type="range" min="10" max="100" step="5" value="50"></div>
+<div><div class="row"><label for="gas">Gas temperature</label><output id="gasOut" for="gas"></output></div><input id="gas" type="range" min="300" max="900" step="10" value="560"></div></div>
+<div class="reads"><div><span>Peak stress</span><output id="peak" for="flow gas"></output></div><div><span>Wall temperature</span><output id="wall" for="flow gas"></output></div><div><span>Share of yield</span><output id="share" for="flow gas"></output></div></div>
+<p id="verdict" aria-live="polite"></p><p class="note">Simplified model for illustration, not the ANSYS results. Movement is exaggerated.</p></figure></div>
 </details>
 <details name="project">
 <summary><h3>Electric vehicle heat pump</h3><span class="when">2024</span></summary>
