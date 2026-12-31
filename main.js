@@ -211,16 +211,19 @@ const turn = (a, b, m) => { // rotate m by yaw a, then pitch b, about the screen
   const x = norm(c[0]), d = x[0] * c[1][0] + x[1] * c[1][1] + x[2] * c[1][2], y = norm(c[1].map((v, i) => v - d * x[i]));
   return [...x, ...y, x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
 };
-let view = turn(.72, .24, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
-const home = view;
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// Opening view: the capsule flies down and to the left, toward Earth, with its shield partly facing the camera.
+const down = [-.45, -.893], tilt = .75, X = [-down[0] * Math.cos(tilt), -down[1] * Math.cos(tilt), -Math.sin(tilt)], Y = [down[0] * Math.sin(tilt), down[1] * Math.sin(tilt), -Math.cos(tilt)];
+const home = [...X, ...Y, ...cross(X, Y)];
+let view = home;
 const bodies = [ // name, direction in the opening view, angular radius in degrees
-  ['Sun', [.85, .3, -.5], 4.5], ['Neptune', [-.3, -.55, .8], 7], ['Uranus', [.5, .1, .95], 7], ['Saturn', [.1, .55, .9], 10],
-  ['Jupiter', [-1, .35, .15], 15], ['Mars', [-.5, .75, -.5], 6.5], ['Venus', [.9, .55, .35], 6], ['Mercury', [.95, .05, .25], 4],
-  ['Moon', [-.62, -0.181, -1], 4.5], ['Earth', [-.2, -.77, -.64], 40]
+  ['Sun', [.62, .16, -.77], 4], ['Neptune', [-.85, .45, .35], 7], ['Uranus', [.75, .1, .7], 7], ['Saturn', [.1, .5, .9], 10],
+  ['Jupiter', [-.5, .85, .3], 15], ['Mars', [.9, .55, -.1], 6], ['Venus', [.5, .85, -.5], 6], ['Mercury', [.95, 0, .15], 4],
+  ['Moon', [-.72, .165, -.67], 4.5], ['Earth', [-.443, -.88, -.17], 62]
 ].map(([name, d, a]) => ({name, dir: mulT(home, norm(d)), rad: Math.sin(a * Math.PI / 180)}));
 const sunDir = bodies[0].dir, earthDir = bodies[9].dir;
 const sky = prog(`out vec2 q; void main(){ q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); gl_Position=vec4(q,0.,1.); }`,
-`in vec2 q; out vec4 o; uniform mat3 view; uniform vec2 shift; uniform float fov,aspect,px,ready,time; uniform vec4 B[10]; uniform sampler2D map;
+`in vec2 q; out vec4 o; uniform mat3 view,home; uniform vec2 shift; uniform float fov,aspect,px,ready,time; uniform vec4 B[10]; uniform sampler2D map;
 float hash(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float noise(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
@@ -247,35 +250,36 @@ void main(){
  col+=vec3(1.,.9,.76)*(.35*exp(-su*9.)+.6*exp(-su*34.));
  col=mix(col,vec3(1.,.97,.91),1.-smoothstep(B[0].w-px,B[0].w+px,su));
  for(int i=1;i<10;i++){
-  vec3 c=B[i].xyz; float R=B[i].w, b=dot(d,c); if(b<=0.) continue;
-  float p=sqrt(max(0.,1.-b*b)), reach=i==3?2.4:i==9?1.3:1.1; if(p>R*reach) continue;
-  float cov=1.-smoothstep(R-px,R+px,p), t=b-sqrt(max(0.,R*R-p*p)); vec3 n=normalize(d*t-c);
+  vec3 c=B[i].xyz; float R=B[i].w, b=dot(d,c); if(i!=9&&b<=0.) continue;
+  float p=sqrt(max(0.,1.-b*b)), gap=acos(clamp(b,-1.,1.))-asin(R); if(i!=9&&p>R*(i==3?2.4:1.1)) continue;
+  float cov=1.-smoothstep(-px,px,gap), t=b-sqrt(max(0.,R*R-p*p)); vec3 n=normalize(d*t-c);
   float lam=dot(n,L), day=smoothstep(-.06,.5,lam)*max(lam,.0)+.006, facing=max(0.,-dot(n,d));
   if(i==9){
    // Atmosphere outside the disc fades to nothing and only glows on the sunlit side.
-   vec3 out_=normalize(d*b-c); float lit=smoothstep(-.35,.45,dot(out_,L)), a=exp(-max(0.,p-R)/R*26.)*lit;
-   col=mix(col,vec3(.24,.5,.95),a*.62*step(R-px,p)*smoothstep(1.3,1.12,p/R));
-   vec3 k=vec3(dot(n,normalize(vec3(.92,.0,-.39))),n.y*.92+n.z*.36,0.); k.z=dot(n,cross(normalize(vec3(.92,0.,-.39)),vec3(0.,.92,.36)));
-   k=normalize(k);
-   vec2 uv=vec2(fract(atan(k.x,k.z)/6.28318+.30)*.996+.001,acos(clamp(k.y,-1.,1.))/3.14159);
-   vec3 e=mix(vec3(.02,.06,.16),pow(textureLod(map,uv,clamp(-log2(max(facing,.04))-.3,0.,4.)).rgb,vec3(1.15)),ready);
+   vec3 out_=normalize(d*b-c); float lit=smoothstep(-.35,.45,dot(out_,L)), a=exp(-max(0.,gap)*24.)*lit;
+   col=mix(col,vec3(.24,.5,.95),a*.7*step(-px,gap));
+   // Only the cap of Earth below the capsule can ever be seen, so the map covers that region, centered near Florida.
+   vec3 S=-c, N=normalize(-transpose(home)[2]+S*dot(transpose(home)[2],S)), E=cross(N,S), k=vec3(dot(n,E),dot(n,N),dot(n,S));
+   float lat=asin(clamp(k.y*.9135+k.z*.4067,-1.,1.)), lon=atan(k.x,k.z*.9135-k.y*.4067)-1.4312;
+   vec2 uv=vec2((lon+2.3387)/1.8162,(.9774-lat)/1.1167);
+   vec3 e=mix(vec3(.02,.06,.16),pow(textureLod(map,uv,clamp(-log2(max(facing,.04))-1.,0.,3.)).rgb,vec3(1.15)),ready);
    float ocean=smoothstep(.02,.12,e.b-e.r);
-   vec3 w=k*3.2; float cl=smoothstep(.5,.78,fbm(w+1.6*fbm(w*1.4+time*.004)+vec3(time*.003,0.,0.)));
+   vec3 w=k*vec3(6.,8.,6.); float cl=smoothstep(.47,.8,fbm(w+1.8*fbm(w*1.3+time*.004)+vec3(time*.004,0.,0.)))*(.55+.6*fbm(k*70.));
    e=mix(e*.95,vec3(.78,.81,.85),cl*.8);
    float sp=pow(max(0.,dot(reflect(d,n),L)),30.)*ocean*(1.-cl)*.35;
-   vec3 s=e*day*.85+vec3(1.,.85,.65)*sp*step(0.,lam);
+   vec3 s=e*(smoothstep(-.12,.55,lam)*.8+.006)+vec3(1.,.85,.65)*sp*step(0.,lam);
    float haze=pow(1.-facing,3.);
-   s+=vec3(.2,.45,.95)*haze*smoothstep(-.25,.5,lam)*.75;
+   s+=vec3(.2,.45,.95)*haze*smoothstep(-.25,.5,lam)*.6;
    col=mix(col,s,cov);
   } else {
    if(i==3){
-    vec3 k=normalize(vec3(.32,.88,.2)); float tr=dot(c,k)/dot(d,k); vec3 rp=d*tr-c; float rr=length(rp)/R;
+    vec3 k=normalize(vec3(.32,.88,.2)*home); float tr=dot(c,k)/dot(d,k); vec3 rp=d*tr-c; float rr=length(rp)/R;
     float ring=smoothstep(1.25,1.29,rr)*smoothstep(2.3,2.26,rr)*(.35+.65*noise(vec3(rr*22.,1.,1.)))*(1.-.85*smoothstep(.04,.02,abs(rr-1.98)));
     float al=dot(rp,L), shade=al<0.&&length(rp-L*al)<R?.12:1.; vec3 rc=vec3(.82,.73,.58)*shade*.75;
     if(tr>t) col=mix(col,rc,ring*step(0.,tr));
-    col=mix(col,skin(i,n)*day*.95,cov);
+    col=mix(col,skin(i,home*n)*day*.95,cov);
     if(tr<=t) col=mix(col,rc,ring*step(0.,tr));
-   } else col=mix(col,skin(i,n)*day*(i==8?1.1:.95),cov);
+   } else col=mix(col,skin(i,home*n)*day*(i==8?1.1:.95),cov);
   }
  }
  o=vec4(col+(hash(vec3(gl_FragCoord.xy,1.))-.5)/255.,1.);
@@ -289,21 +293,6 @@ pic.onload = () => {
   haveMap = true; wake();
 };
 pic.src = 'img/earth.jpg';
-const names = bodies.map(b => { const e = document.createElement('span'); e.textContent = b.name; $('#names').append(e); return e; });
-const label = (small, fov, aspect, sx, sy) => {
-  const W = cv.clientWidth, H = cv.clientHeight, floor = $('.hero-foot').offsetTop;
-  bodies.forEach((b, i) => {
-    const e = mul(view, b.dir), z = -e[2]; let on = z > -.2 && i !== 9, x, y;
-    if (on) {
-      const m = 2 / (1 + z) / fov, cx = e[0] * m / aspect + sx, cy = e[1] * m + sy, k = b.rad * (i === 3 ? 1.5 : 1) * m * H / 2;
-      x = (cx + 1) / 2 * W; y = (1 - cy) / 2 * H - k - 26;
-      const dx = x - (sx + 1) / 2 * W, dy = y - (1 - sy) / 2 * H;
-      on = x > 40 && x < W - 40 && y > 70 && y < floor - 24 && Math.hypot(dx, dy) > H * (small ? .2 : .3);
-    }
-    names[i].style.opacity = on ? 1 : 0;
-    if (on) names[i].style.transform = `translate(${x}px,${y}px) translateX(-50%)`;
-  });
-};
 
 // Freestream lines stay straight until they reach the bow shock.
 const wl = [];
@@ -370,11 +359,10 @@ const frame = now => {
   gl.viewport(0, 0, w, h); gl.clearColor(8 / 255, 9 / 255, 10 / 255, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const fov = small ? .9 : .72, sx = small ? .08 : .2, sy = small ? .42 : .3;
   ready = still.matches ? +haveMap : Math.min(1, ready + haveMap * gap * 1.5);
-  gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.p); gl.uniformMatrix3fv(sky.u('view'), false, view);
+  gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.p); gl.uniformMatrix3fv(sky.u('view'), false, view); gl.uniformMatrix3fv(sky.u('home'), false, home);
   gl.uniform2f(sky.u('shift'), sx, sy); gl.uniform1f(sky.u('fov'), fov); gl.uniform1f(sky.u('aspect'), w / h); gl.uniform1f(sky.u('px'), fov / h * 1.6);
   gl.uniform1f(sky.u('ready'), ready); gl.uniform1f(sky.u('time'), time); gl.uniform4fv(sky.u('B'), bodies.flatMap(b => [...b.dir, b.rad]));
   gl.bindTexture(gl.TEXTURE_2D, map); gl.bindVertexArray(skyV); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  label(small, fov, w / h, sx, sy);
   gl.enable(gl.DEPTH_TEST);
   use(body, small, w, h); gl.uniform1f(body.u('aoa'), -aoa * Math.PI / 180);
   gl.uniform3fv(body.u('sunV'), mul(view, sunDir)); gl.uniform3fv(body.u('earthV'), mul(view, earthDir));
