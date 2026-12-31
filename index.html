@@ -6,100 +6,114 @@
 <title>Alexander Guha | Thermal protection and in-space manufacturing</title>
 <meta name="description" content="Portfolio of Alexander Guha, a mechanical engineer working on thermal protection systems and in-space manufacturing.">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0e10'/%3E%3Cpath d='M9 6Q2 16 9 26L25 20V12Z' fill='none' stroke='%2393b4c8' stroke-width='2'/%3E%3C/svg%3E">
-<style>
-:root{--bg:#0c0e10;--text:#e4e2dc;--dim:#a0a39f;--line:#2a2f33;--accent:#93b4c8;--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
-.wrap{max-width:1040px;margin:auto;padding:0 24px}
-a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
-a:hover{color:var(--text)}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-nav{display:flex;flex-wrap:wrap;gap:4px 24px;padding:20px 0;border-bottom:1px solid var(--line);font:14px var(--mono)}
-nav a{color:var(--dim);text-decoration:none;padding:6px 0}
-nav a:first-child{color:var(--text);margin-right:auto}
-nav a:hover{color:var(--accent)}
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:72px 0 88px}
-h1,h2,h3,p,ul{margin:0}
-h1{font-size:clamp(2.5rem,6vw,4rem);line-height:1.05;font-weight:600;letter-spacing:-.025em}
-.hero p{margin:24px 0;max-width:34em;color:var(--dim);font-size:1.1rem}
-.links{display:flex;gap:24px}
-svg{display:block;width:100%;height:auto;fill:none;stroke:var(--dim);stroke-width:1.2}
-svg text{fill:var(--dim);stroke:none;font:13px var(--mono)}
-svg .a{stroke:var(--accent)}
-svg .f{stroke:#59626a}
-section{display:grid;grid-template-columns:200px 1fr;gap:24px 40px;padding:56px 0;border-top:1px solid var(--line)}
-h2{font-size:1.35rem;font-weight:600}
-h3{font-size:1.15rem;font-weight:600;line-height:1.35}
-article+article{margin-top:36px}
-article p{color:var(--dim);max-width:64ch;margin-top:8px}
-article .meta{font:14px/1.5 var(--mono);color:var(--accent);margin-top:4px}
-ul{list-style:none;padding:0}
-.pubs li+li{margin-top:20px}
-.pubs span{display:block;color:var(--dim)}
-dl{margin:0;display:grid;grid-template-columns:120px 1fr;gap:12px 24px}
-dt{font:14px/1.9 var(--mono);color:var(--accent)}
-dd{margin:0;color:var(--dim)}
-footer{padding:32px 0 56px;border-top:1px solid var(--line);display:flex;gap:24px}
-@media(max-width:760px){
-.hero{grid-template-columns:1fr;padding:48px 0 56px}
-section{grid-template-columns:1fr;padding:44px 0}
-nav{gap:4px 14px;font-size:13px}nav a:first-child{width:100%}
-dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:14px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308090a'/%3E%3Cpath d='M9 6Q2 16 9 26L25 20V12Z' fill='%23f1f1ee'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-<nav aria-label="Main"><a href="#top">Alexander Guha</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="#skills">Skills</a></nav>
+<a class="skip" href="#projects">Skip to projects</a>
+<header>
+<a class="brand" href="#top">Alexander Guha</a>
+<nav aria-label="Main"><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#publications">Publications</a><a href="#skills">Skills</a></nav>
+</header>
 <main id="top">
 <div class="hero">
-<div>
+<canvas id="capsule" role="img" aria-label="Interactive 3D reentry capsule. The heat shield brightens where it faces the flow most directly."></canvas>
+<div class="hero-foot">
 <h1>Alexander Guha</h1>
-<p>Mechanical engineer working on thermal protection systems and in-space manufacturing. I make and test heat shield materials from lunar and Martian regolith.</p>
-<div class="links"><a href="https://www.linkedin.com/in/alexanderguha">LinkedIn</a><a href="https://github.com/theguub">GitHub</a></div>
+<p class="lede">Mechanical engineer working on thermal protection systems and in-space manufacturing. I make and test heat shield materials from lunar and Martian regolith.</p>
+<div class="control" hidden>
+<div class="row"><label for="aoa">Angle of attack</label><output id="aoaOut" for="aoa">18°</output></div>
+<input id="aoa" type="range" min="0" max="30" step="1" value="18">
+<div class="row"><span>Lift to drag</span><output id="ld" for="aoa"></output></div>
+<p>Drag the capsule to rotate it. Brightness shows surface pressure, estimated with Newtonian flow.</p>
 </div>
-<svg viewBox="0 0 480 340" role="img" aria-label="Line drawing of a blunt reentry capsule with its heat shield facing the flow and a bow shock ahead of it">
-<g class="f"><path d="M10 170H122M10 130H128M10 210H128M10 90H146M10 250H146"/><path d="M128 130C170 124 190 60 260 42H450M128 210C170 216 190 280 260 298H450"/><path d="M116 166l7 4-7 4M122 126l7 4-7 4M122 206l7 4-7 4"/></g>
-<path class="a" d="M250 12Q18 170 250 328" stroke-dasharray="7 5"/>
-<path d="M214 78L372 132V208L214 262"/>
-<path class="a" stroke-width="2" d="M214 78Q158 170 214 262"/><path class="a" d="M226 82Q172 170 226 258"/>
-<path d="M372 142h12v56h-12"/>
-<path class="f" d="M165 170H440" stroke-dasharray="16 4 3 4"/>
-<path class="f" d="M205 230L250 316H262M196 57L240 22H300"/>
-<text x="268" y="320">ablator</text><text x="306" y="26">bow shock</text><text x="10" y="80">flow</text>
-</svg>
 </div>
-<section id="projects"><h2>Projects</h2><div>
-<article><h3>Lunar regolith heat shield</h3><p class="meta">Senior capstone, UIC / Aug 2025 – May 2026</p><p>Managed an interdisciplinary team that took a regolith-based ablator from small coupons to a full-scale tile. Aligned the thermal and structural sub-teams through fabrication and high-temperature testing.</p></article>
-<article><h3>Oxyacetylene ablation test stand</h3><p class="meta">CISM-R², UIC</p><p>Designed and built a test stand to the ASTM E285-08 standard, with in-situ measurement and calibration. It gives the lab a repeatable way to evaluate ablative samples under reentry-like heating.</p></article>
-<article><h3>Synchrotron study of regolith composites</h3><p class="meta">Argonne National Laboratory, Advanced Photon Source / Jul 2026</p><p>Ran X-ray tomography and diffraction at beamline 20-ID to see porosity and defects inside printed parts. Reconstructed the scans in ImageJ and analyzed them in Dragonfly 3D to guide print settings.</p></article>
-<article><h3>Exhaust manifold simulation</h3><p class="meta">ANSYS, UIC / Nov – Dec 2025</p><p>Ran a coupled fluid, thermal and structural analysis of a stainless steel manifold. Compared peak stress against yield strength and recommended design changes to improve the margin.</p></article>
-<article><h3>Electric vehicle heat pump</h3><p class="meta">Python and MATLAB, UIC / Nov – Dec 2024</p><p>Modeled a vapor-compression cycle across several refrigerants to improve efficiency and reduce heat exchanger area. <a href="https://github.com/theguub/Thermal-Analysis-of-Pure-EV-Heat-Pump">View the Python code</a></p></article>
-</div></section>
-<section id="experience"><h2>Experience</h2><div>
-<article><h3>Undergraduate Researcher</h3><p class="meta">NASA MIRO Center for In-Space Manufacturing (CISM-R²) / May 2025 – Present</p><p>Develop regolith-based ablators using digital light processing, and regolith-polymer composites using selective laser sintering. Also work on printer filament from recycled packaging and cold-sintered bricks for Martian construction. Advised by Dr. Yayue Pan.</p></article>
-<article><h3>Lead Systems Engineer</h3><p class="meta">NASA L’SPACE Mission Concept Academy / Aug 2026 – Present</p><p>Lead the engineering group for a lunar robotic mission concept supporting Artemis. Define requirements, coordinate sub-teams and help develop the Science Traceability Matrix.</p></article>
-<article><h3>Lead Mechanical Engineering Instructor</h3><p class="meta">University of Illinois Chicago / May – Jul 2023</p><p>Co-designed a hands-on CAD and mechanical systems program for students across several grade levels. Developed a low-cost, syringe-actuated hydraulic crane in SolidWorks that students then built themselves.</p></article>
-</div></section>
-<section id="publications"><h2>Publications</h2><ul class="pubs">
-<li>Regolith Composites for Thermal Shielding in Space<span>Y. Chen, A. Selvik, A. Guha, Y. Pan. ASME MSEC 2026, MSEC2026-182889</span></li>
-<li>Additive Manufacturing of Functionally Graded Ablators for Entry Thermal Protection Systems<span>Y. Chen, A. Guha, Y. Pan. ASME IMECE 2026</span></li>
-<li>In-Situ Resource-Enabled Regolith-Embedded Carbon Photopolymer Ablators for Reentry Thermal Protection<span>Y. Chen, A. Guha, Y. Pan. AIAA SciTech 2027 (upcoming)</span></li>
-<li>Carbonated Regolith–MgO Composites as Sustainable Construction Materials for Mars<span>J. Alanis, X. Wang, A. Guha, Y. Pan. AIAA SciTech 2027 (upcoming)</span></li>
-</ul></section>
-<section id="skills"><h2>Skills and education</h2><dl>
-<dt>Fabrication</dt><dd>Selective laser sintering, digital light processing, FDM printing, Arduino, shop machining</dd>
-<dt>Lab</dt><dd>Scanning electron microscopy, differential scanning calorimetry, energy dispersive spectroscopy</dd>
-<dt>Engineering</dt><dd>SolidWorks, Siemens NX, ANSYS, NASA PATO (OpenFOAM), NASA PuMA, Dragonfly 3D, ImageJ, OpenRocket</dd>
-<dt>Code</dt><dd>Python, MATLAB, Octave, HTML, LaTeX, Linux, Git</dd>
-<dt>Education</dt><dd>B.S. Mechanical Engineering, University of Illinois Chicago, Dec 2026 (expected)</dd>
-<dt>Awards</dt><dd>Dean’s List, Fall 2025 and Spring 2026</dd>
-</dl></section>
+</div>
+
+<section id="projects">
+<h2>Projects</h2>
+<div class="projects">
+<details name="project" open>
+<summary><h3>Lunar regolith heat shield</h3><span class="when">2025 – 2026</span></summary>
+<div class="body"><div class="copy"><p>Managed an interdisciplinary team that took a regolith-based ablator from small coupons to a full-scale tile. Aligned the thermal and structural sub-teams through fabrication and high-temperature testing.</p><p class="where">Senior capstone, University of Illinois Chicago</p></div>
+<figure><svg viewBox="0 0 560 320" role="img" aria-label="A small round coupon beside a much larger square tile">
+<g class="l"><ellipse cx="96" cy="196" rx="34" ry="17"/><path d="M62 196v12a34 17 0 0 0 68 0v-12"/></g>
+<path class="l d" d="M150 200h50m-7-5 7 5-7 5"/>
+<path class="top" d="M370 74 520 149 370 224 220 149Z"/><path class="l" d="M370 74 520 149 370 224 220 149ZM220 149v34l150 75 150-75v-34M370 224v34"/>
+<text x="96" y="256" text-anchor="middle">Coupon</text><text x="370" y="294" text-anchor="middle">Full-scale tile</text></svg></figure></div>
+</details>
+<details name="project">
+<summary><h3>Oxyacetylene ablation test stand</h3><span class="when">CISM-R²</span></summary>
+<div class="body"><div class="copy"><p>Designed and built a test stand to the ASTM E285-08 standard, with in-situ measurement and calibration. It gives the lab a repeatable way to evaluate ablative samples under reentry-like heating.</p><p class="where">University of Illinois Chicago</p></div>
+<figure><svg viewBox="0 0 560 320" role="img" aria-label="Schematic of a torch aimed at a sample held on a stand">
+<defs><linearGradient id="fl"><stop stop-color="#fff1e4"/><stop offset=".35" stop-color="#f0703a"/><stop offset="1" stop-color="#f0703a" stop-opacity="0"/></linearGradient></defs>
+<path d="M196 142Q290 128 384 96V212Q290 180 196 166Z" fill="url(#fl)"/>
+<path class="l" d="M40 140h104l52 6v16l-52 6H40ZM92 168v92M384 104h26v100h-26ZM410 142h40v24h-40M430 166v94M40 260h480"/>
+<path class="l d" d="M196 230h188M196 222v16M384 222v16"/>
+<text x="92" y="122" text-anchor="middle">Torch</text><text x="397" y="84" text-anchor="middle">Sample</text><text x="290" y="250" text-anchor="middle">Standoff</text></svg></figure></div>
+</details>
+<details name="project">
+<summary><h3>Synchrotron study of regolith composites</h3><span class="when">2026</span></summary>
+<div class="body"><div class="copy"><p>Ran X-ray tomography and diffraction at beamline 20-ID to see porosity and defects inside printed parts. Reconstructed the scans in ImageJ and analyzed them in Dragonfly 3D to guide print settings.</p><p class="where">Advanced Photon Source, Argonne National Laboratory</p></div>
+<figure class="ct"><canvas id="ct" width="320" height="320" role="img" aria-label="Computer-generated example of a tomography slice with dark pores"></canvas>
+<div class="ctl"><div class="row"><label for="slice">Slice depth</label><output id="sliceOut" for="slice">50%</output></div><input id="slice" type="range" min="0" max="100" value="50"><p>Move through the sample to see pores open and close. Generated example, not measured data.</p></div></figure></div>
+</details>
+<details name="project">
+<summary><h3>Exhaust manifold simulation</h3><span class="when">2025</span></summary>
+<div class="body"><div class="copy"><p>Ran a coupled fluid, thermal and structural analysis of a stainless steel manifold in ANSYS. Compared peak stress against yield strength and recommended design changes to improve the margin.</p><p class="where">University of Illinois Chicago</p></div>
+<figure><svg viewBox="0 0 560 320" role="img" aria-label="Schematic of four pipes merging into one exhaust outlet">
+<g class="pipe"><path id="p1" d="M110 50v60Q110 190 230 200H470"/><path d="M200 50v60Q200 190 290 200H470"/><path d="M290 50v60Q290 190 370 200H470"/><path d="M380 50v60Q380 190 440 200H470"/></g>
+<g class="pipe in"><path d="M110 51v59Q110 190 230 200H469"/><path d="M200 51v59Q200 190 290 200H469"/><path d="M290 51v59Q290 190 370 200H469"/><path d="M380 51v59Q380 190 440 200H469"/></g>
+<path class="l" d="M80 38h330v12H80ZM470 172h12v56h-12Z"/>
+<g class="flow"><path d="M110 51v59Q110 190 230 200H469"/><path d="M200 51v59Q200 190 290 200H469"/><path d="M290 51v59Q290 190 370 200H469"/><path d="M380 51v59Q380 190 440 200H469"/></g>
+<text x="80" y="26">Inlet flange</text><text x="476" y="256" text-anchor="middle">Outlet</text></svg></figure></div>
+</details>
+<details name="project">
+<summary><h3>Electric vehicle heat pump</h3><span class="when">2024</span></summary>
+<div class="body"><div class="copy"><p>Modeled a vapor-compression cycle in Python and MATLAB across several refrigerants to improve efficiency and reduce heat exchanger area.</p><p class="where">University of Illinois Chicago</p><a class="btn" href="https://github.com/theguub/Thermal-Analysis-of-Pure-EV-Heat-Pump">View the Python code</a></div>
+<figure><svg id="cycle" viewBox="0 0 560 270" role="img" aria-label="Pressure and enthalpy diagram of a vapor-compression cycle">
+<path class="l d" d="M70 20v210h450"/><path class="l d" d="M130 230C170 120 220 50 280 50S380 120 400 230" stroke-dasharray="4 6"/>
+<path class="leg" d="M392 190 462 90"/><path class="leg" d="M462 90H190"/><path class="leg" d="M190 90V190"/><path class="leg" d="M190 190H392"/>
+<text x="62" y="26" text-anchor="end">P</text><text x="520" y="252" text-anchor="end">Enthalpy</text></svg>
+<div class="steps" role="group" aria-label="Cycle stage"><button type="button">Compress</button><button type="button">Condense</button><button type="button">Expand</button><button type="button">Evaporate</button></div><p id="stage" aria-live="polite"></p></figure></div>
+</details>
+</div>
+</section>
+
+<section id="experience">
+<h2>Experience</h2>
+<div class="jobs">
+<article><p class="when">May 2025 – Present</p><div><h3>Undergraduate Researcher</h3><p class="org">NASA MIRO Center for In-Space Manufacturing (CISM-R²)</p></div><p>Develop regolith-based ablators using digital light processing, and regolith-polymer composites using selective laser sintering. Also work on printer filament from recycled packaging and cold-sintered bricks for Martian construction. Advised by Dr. Yayue Pan.</p></article>
+<article><p class="when">Aug 2026 – Present</p><div><h3>Lead Systems Engineer</h3><p class="org">NASA L’SPACE Mission Concept Academy</p></div><p>Lead the engineering group for a lunar robotic mission concept supporting Artemis. Define requirements, coordinate sub-teams and help develop the Science Traceability Matrix.</p></article>
+<article><p class="when">May – Jul 2023</p><div><h3>Lead Mechanical Engineering Instructor</h3><p class="org">University of Illinois Chicago</p></div><p>Co-designed a hands-on CAD and mechanical systems program for students across several grade levels. Developed a low-cost, syringe-actuated hydraulic crane in SolidWorks that students then built themselves.</p></article>
+</div>
+</section>
+
+<section id="publications" class="light">
+<h2>Publications</h2>
+<ul class="pubs">
+<li><h3>Regolith Composites for Thermal Shielding in Space</h3><p>Y. Chen, A. Selvik, <b>A. Guha</b>, Y. Pan</p><p>ASME MSEC 2026, MSEC2026-182889</p></li>
+<li><h3>Additive Manufacturing of Functionally Graded Ablators for Entry Thermal Protection Systems</h3><p>Y. Chen, <b>A. Guha</b>, Y. Pan</p><p>ASME IMECE 2026</p></li>
+<li><h3>In-Situ Resource-Enabled Regolith-Embedded Carbon Photopolymer Ablators for Reentry Thermal Protection</h3><p>Y. Chen, <b>A. Guha</b>, Y. Pan</p><p>AIAA SciTech 2027, upcoming</p></li>
+<li><h3>Carbonated Regolith–MgO Composites as Sustainable Construction Materials for Mars</h3><p>J. Alanis, X. Wang, <b>A. Guha</b>, Y. Pan</p><p>AIAA SciTech 2027, upcoming</p></li>
+</ul>
+</section>
+
+<section id="skills">
+<h2>Skills and education</h2>
+<dl>
+<div><dt>Fabrication</dt><dd>Selective laser sintering, digital light processing, FDM printing, Arduino, shop machining</dd></div>
+<div><dt>Lab</dt><dd>Scanning electron microscopy, differential scanning calorimetry, energy dispersive spectroscopy</dd></div>
+<div><dt>Engineering</dt><dd>SolidWorks, Siemens NX, ANSYS, NASA PATO (OpenFOAM), NASA PuMA, Dragonfly 3D, ImageJ, OpenRocket</dd></div>
+<div><dt>Code</dt><dd>Python, MATLAB, Octave, HTML, LaTeX, Linux, Git</dd></div>
+<div><dt>Education</dt><dd>B.S. Mechanical Engineering, University of Illinois Chicago, Dec 2026 (expected)</dd></div>
+<div><dt>Awards</dt><dd>Dean’s List, Fall 2025 and Spring 2026</dd></div>
+</dl>
+</section>
 </main>
 <footer><a href="https://www.linkedin.com/in/alexanderguha">LinkedIn</a><a href="https://github.com/theguub">GitHub</a></footer>
-</div>
+<script src="main.js"></script>
 </body>
 </html>
